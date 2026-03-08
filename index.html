@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yousef — Elite Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--surface:#0c1018;--card:#111822;--border:#1a2535;--accent:#00e5ff;--green:#7fff00;--orange:#ff6b35;--gold:#ffd700;--text:#ddeeff;--muted:#4a6070;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding-bottom:220px;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(0,229,255,.05),transparent);pointer-events:none;z-index:0;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--surface)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px;position:relative;z-index:1;}
+
+header{padding:44px 0 28px;border-bottom:1px solid var(--border);}
+.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+.name h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(58px,9vw,96px);line-height:.88;letter-spacing:2px;}
+.name h1 .hi{color:var(--accent);}
+.name p{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:3px;margin-top:10px;text-transform:uppercase;}
+.stats{display:flex;gap:10px;flex-wrap:wrap;}
+.stat{padding:12px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px;text-align:center;position:relative;overflow:hidden;}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);}
+.stat .n{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--accent);line-height:1;}
+.stat .l{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+
+.tabs{display:flex;gap:4px;padding:16px 0;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:9px 20px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.tab:hover{border-color:var(--accent);color:var(--accent);}
+.tab.active{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;}
+
+.section{display:none;padding-bottom:40px;}
+.section.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:2px;margin:32px 0 16px;}
+.sec-title span{color:var(--accent);}
+
+.week-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;}
+.day-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s;}
+.day-card.rest{opacity:.55;cursor:default;}
+.dname{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;}
+.dsub{font-size:11px;color:var(--muted);margin-top:2px;}
+.day-div{height:1px;background:var(--border);margin:0 16px;}
+.day-body{padding:12px 16px 16px;}
+.exlist{list-style:none;}
+.exlist li{display:flex;align-items:flex-start;gap:8px;padding:4px 0;font-size:12px;border-bottom:1px solid rgba(255,255,255,.04);}
+.exlist li:last-child{border:none;}
+.em{font-weight:500;}
+.ed{font-size:10px;color:var(--muted);margin-top:1px;}
+.gbadge{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);background:rgba(255,215,0,.1);padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:middle;}
+
+.overlay{position:fixed;inset:0;background:rgba(7,9,13,.95);backdrop-filter:blur(10px);z-index:300;display:none;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;max-width:500px;width:100%;max-height:88vh;overflow-y:auto;padding:26px;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:1px;line-height:1.1;}
+.modal-x{background:var(--border);border:none;color:var(--text);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+.modal-x:hover{background:var(--accent);color:var(--bg);}
+.msec{margin-bottom:16px;}
+.msec h3{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;}
+.mex{padding:10px 14px;background:var(--surface);border-radius:10px;margin-bottom:7px;}
+.mex.gym{border-left:2px solid var(--gold);}
+.mex .mn{font-weight:600;font-size:14px;}
+.mex .ms{font-size:12px;font-family:'JetBrains Mono',monospace;margin:3px 0 2px;}
+.mex .md{font-size:11px;color:var(--muted);}
+.mnote{background:rgba(0,229,255,.04);border:1px solid rgba(0,229,255,.15);border-radius:10px;padding:12px;font-size:12px;color:var(--muted);}
+
+.rank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;}
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:border-color .3s;}
+.rcard.active-rank{border-color:var(--accent);box-shadow:0 0 40px rgba(0,229,255,.07);}
+.rcard.done-rank{border-color:var(--green);}
+.rbadge{position:absolute;top:12px;right:12px;font-family:'JetBrains Mono',monospace;font-size:9px;padding:3px 10px;border-radius:20px;letter-spacing:1px;font-weight:700;}
+.rnum-bg{font-family:'Bebas Neue',sans-serif;font-size:64px;line-height:1;opacity:.06;position:absolute;bottom:8px;right:12px;}
+.rtitle{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;margin-bottom:4px;}
+.rsub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+.reqs{list-style:none;margin-bottom:14px;}
+.req-item{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;transition:color .2s;}
+.req-item:last-child{border:none;}
+.req-item.checked{color:var(--muted);text-decoration:line-through;}
+.req-cb{width:20px;height:20px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;transition:all .25s;color:var(--green);}
+.req-item.checked .req-cb{background:rgba(127,255,0,.15);border-color:var(--green);}
+.prog-label{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:6px;}
+.prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:2px;transition:width .6s ease;}
+
+.stage-row{display:flex;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;}
+.stage-row::-webkit-scrollbar{display:none;}
+.stage{flex:1;min-width:86px;text-align:center;position:relative;}
+.stage::after{content:'';position:absolute;top:18px;left:60%;right:-40%;height:2px;background:var(--border);z-index:0;}
+.stage:last-child::after{display:none;}
+.sdot{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;position:relative;z-index:1;font-size:13px;transition:all .4s;}
+.stage.s-done .sdot{border-color:var(--green);background:rgba(127,255,0,.12);color:var(--green);}
+.stage.s-curr .sdot{border-color:var(--accent);background:rgba(0,229,255,.12);color:var(--accent);box-shadow:0 0 20px rgba(0,229,255,.4);animation:glow 2s infinite;}
+.stage.s-lock .sdot{opacity:.3;}
+@keyframes glow{0%,100%{box-shadow:0 0 15px rgba(0,229,255,.3)}50%{box-shadow:0 0 30px rgba(0,229,255,.6)}}
+.slabel{font-size:10px;font-family:'JetBrains Mono',monospace;}
+.stage.s-done .slabel{color:var(--green);}
+.stage.s-curr .slabel{color:var(--accent);font-weight:700;}
+.stage.s-lock .slabel{color:var(--muted);}
+
+.tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px;}
+.tip{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px;transition:border-color .2s;}
+.tip:hover{border-color:var(--accent);}
+.tip-icon{font-size:26px;margin-bottom:12px;}
+.tip-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;margin-bottom:7px;}
+.tip-text{font-size:13px;color:var(--muted);line-height:1.65;}
+.tip-text strong{color:var(--text);}
+
+.qa-list{display:flex;flex-direction:column;gap:10px;}
+.qa-item{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.qa-q{padding:15px 18px;font-weight:600;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;user-select:none;transition:color .2s;}
+.qa-q:hover{color:var(--accent);}
+.arrow{font-size:18px;color:var(--muted);transition:transform .3s;}
+.qa-item.open .arrow{transform:rotate(180deg);color:var(--accent);}
+.qa-a{max-height:0;overflow:hidden;transition:max-height .4s ease;}
+.qa-item.open .qa-a{max-height:400px;}
+.qa-a-in{padding:14px 18px 18px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);line-height:1.7;}
+
+#toast{position:fixed;bottom:220px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:var(--bg);padding:12px 28px;border-radius:50px;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;z-index:500;opacity:0;transition:all .4s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+#chat-section{position:fixed;bottom:0;left:0;right:0;z-index:200;background:var(--surface);border-top:1px solid var(--border);}
+#chat-msgs{max-width:1060px;margin:0 auto;padding:10px 18px 0;max-height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;}
+.msg{max-width:76%;padding:9px 14px;border-radius:14px;font-size:13px;line-height:1.6;}
+.msg.user{background:var(--accent);color:var(--bg);margin-left:auto;border-bottom-right-radius:4px;}
+.msg.coach{background:var(--card);border:1px solid var(--border);margin-right:auto;border-bottom-left-radius:4px;}
+.coach-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;}
+#chat-bar{max-width:1060px;margin:0 auto;padding:10px 18px;display:flex;gap:8px;align-items:center;}
+#chat-input{flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 14px;font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .2s;}
+#chat-input:focus{border-color:var(--accent);}
+#chat-input::placeholder{color:var(--muted);}
+#send-btn{background:var(--accent);color:var(--bg);border:none;border-radius:10px;padding:9px 18px;font-weight:700;font-size:14px;cursor:pointer;flex-shrink:0;}
+#send-btn:disabled{opacity:.35;cursor:default;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="hdr">
+    <div class="name">
+      <h1>YOU<span class="hi">SEF</span><br>ELITE</h1>
+      <p>Hybrid Training — Gym × Calisthenics</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n">15</div><div class="l">Ålder</div></div>
+      <div class="stat"><div class="n">176</div><div class="l">Cm</div></div>
+      <div class="stat"><div class="n">15+</div><div class="l">Pull-ups</div></div>
+      <div class="stat"><div class="n" id="rank-hdr">B</div><div class="l">Rank</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('schema',this)">📅 Schema</button>
+  <button class="tab" onclick="showTab('planche',this)">🏆 Planche</button>
+  <button class="tab" onclick="showTab('rank',this)">⚡ Ranker</button>
+  <button class="tab" onclick="showTab('tips',this)">💡 Tips</button>
+  <button class="tab" onclick="showTab('qa',this)">❓ Q&A</button>
+</div>
+
+<div id="tab-schema" class="section active">
+  <div class="sec-title">VECKO<span>SCHEMA</span></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Klicka på en dag för fullständigt program.</p>
+  <div class="week-grid" id="week-grid"></div>
+</div>
+
+<div id="tab-planche" class="section">
+  <div class="sec-title">PLANCHE<span> TRACKER</span></div>
+  <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:16px;">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:24px;">12 veckor → Straddle Planche</div>
+    <div class="stage-row" id="planche-stages"></div>
+    <div style="margin-top:24px;">
+      <div class="prog-label"><span>Total Planche-progress</span><span id="pl-pct">0%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="pl-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="rank-grid" id="planche-cards"></div>
+</div>
+
+<div id="tab-rank" class="section">
+  <div class="sec-title">SKILL<span> RANKER</span></div>
+  <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Bocka av krav när du klarar dem — ranken uppgraderar automatiskt. ✅</p>
+  <div class="rank-grid" id="rank-cards"></div>
+</div>
+
+<div id="tab-tips" class="section">
+  <div class="sec-title">COACH<span> TIPS</span></div>
+  <div class="tips-grid">
+    <div class="tip"><div class="tip-icon">🏋️</div><div class="tip-title">SKILLS ALLTID FÖRST</div><div class="tip-text">Gör alltid planche eller front lever <strong>innan</strong> gymövningar. Trötthet dödar tekniken.</div></div>
+    <div class="tip"><div class="tip-icon">📏</div><div class="tip-title">EN VARIABEL I TAGET</div><div class="tip-text">Öka <strong>antingen</strong> sekunder, lutning, vikt eller svårighet — aldrig flera på en gång.</div></div>
+    <div class="tip"><div class="tip-icon">😴</div><div class="tip-title">SÖMN ÄR TRÄNING</div><div class="tip-text"><strong>4h sömn = -40% styrka</strong> nästa dag. GH-toppen sker under djupsömn. Minimum 8h alltid.</div></div>
+    <div class="tip"><div class="tip-icon">🥩</div><div class="tip-title">PROTEIN = PRIORITET</div><div class="tip-text"><strong>1.6–2.2g per kg</strong> kroppsvikt. Kyckling, ägg, quark, mjölk. Inga nötter.</div></div>
+    <div class="tip"><div class="tip-icon">⚡</div><div class="tip-title">GYM ACCELERERAR SKILLS</div><div class="tip-text">Tung bänkpress → mer planche-kraft. Viktade pull-ups → snabbare one-arm-bas.</div></div>
+    <div class="tip"><div class="tip-icon">🔄</div><div class="tip-title">DELOAD VECKA 6</div><div class="tip-text"><strong>-40% volym</strong> vecka 6. Musklerna anpassar sig under vila, inte under träning.</div></div>
+    <div class="tip"><div class="tip-icon">🤲</div><div class="tip-title">HANDLEDER = SVAGASTE LÄNK</div><div class="tip-text"><strong>10 min mobilitet</strong> varje planche-dag. En skada kostar dig 6–8 veckor.</div></div>
+    <div class="tip"><div class="tip-icon">🧠</div><div class="tip-title">MIND-MUSCLE</div><div class="tip-text">Under planche: <strong>pressa golvet ifrån dig</strong> och rotera axlarna framåt aktivt.</div></div>
+    <div class="tip"><div class="tip-icon">📊</div><div class="tip-title">LOGGA ALLTID</div><div class="tip-text"><strong>Du kan inte förbättra det du inte mäter.</strong> Öka bara efter 3 lyckade pass i rad.</div></div>
+  </div>
+</div>
+
+<div id="tab-qa" class="section">
+  <div class="sec-title">Q&<span>A</span></div>
+  <div class="qa-list" id="qa-list"></div>
+</div>
+
+</div>
+
+<div id="overlay" class="overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div class="modal-title" id="m-title"></div>
+      <button class="modal-x" onclick="document.getElementById('overlay').classList.remove('open')">×</button>
+    </div>
+    <div id="m-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<div id="chat-section">
+  <div id="chat-msgs"></div>
+  <div id="chat-bar">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);background:rgba(0,229,255,.1);padding:7px 14px;border-radius:8px;flex-shrink:0;letter-spacing:1px;">🤖 COACH</div>
+    <input id="chat-input" placeholder="Fråga din coach..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button id="send-btn" onclick="sendMsg()">Skicka</button>
+  </div>
+</div>
+
+<script>
+const RANKS=[
+  {id:"c",letter:"C",title:"BEGINNER",color:"#4a6070",sub:"Startpunkt",reqs:["10 pull-ups","15 dips","Push-ups ×20","Plank 60s","L-sit 3s"]},
+  {id:"b",letter:"B",title:"SOLID BASE",color:"#00e5ff",sub:"Du är här nu",reqs:["15 pull-ups","20 dips","Tuck planche 2s","L-sit 5s","Muscle-up (basic)","Hollow body 30s"]},
+  {id:"a",letter:"A",title:"ADVANCED",color:"#7fff00",sub:"Nästa mål",reqs:["Adv. tuck planche 10s","Front lever tuck 10s","Muscle-up ×5","L-sit 15s","Archer pull-ups ×5/sida","Viktade pull-ups +15kg ×5"]},
+  {id:"s",letter:"S",title:"ELITE",color:"#ffd700",sub:"12-veckors mål",reqs:["Straddle planche 5s","Front lever full 5s","V-sit 10s","Viktade pull-ups +20kg ×3","HSPU ×3","Dragon flag ×8"]},
+  {id:"ss",letter:"SS",title:"LEGEND",color:"#ff66cc",sub:"Framtida mål",reqs:["Full planche 5s","One-arm pull-up ×1","Human flag 3s","Dragon flag ×15","Planche push-ups ×3"]}
+];
+const PLANCHE=[
+  {id:"tuck",label:"Tuck",reqs:["Lean 10s","Tuck hold 5s","Pseudo push-ups ×8"]},
+  {id:"adv",label:"Adv Tuck",reqs:["Adv. tuck 5s","Adv. tuck 10s","Planche push-up ×1"]},
+  {id:"half",label:"Half Lay",reqs:["Half-lay 5s","Straddle lean 10s","Planche neg ×5"]},
+  {id:"straddle",label:"Straddle",reqs:["Straddle hold 3s","Straddle hold 5s","Straddle push-up ×1"]},
+  {id:"full",label:"Full",reqs:["Full planche 3s","Full planche 5s","Planche push-ups ×3"]}
+];
+const DAYS={
+  mon:{name:"MÅNDAG",sub:"Planche + Bänkpress",color:"#00e5ff",rest:false,warmup:["Handledscirklar 2×10","Handledsstenar 30s","Fingerspets-armhävningar 2×8","Knogplanka 30s","Skulderblad-armhävningar 2×10","Planche-lean 3×5s"],cali:[{n:"Planche lean",s:"5 × 10s",d:"Skuldrorna aktivt framåt."},{n:"Pseudo planche push-ups",s:"4 × 8",d:"Smalt grepp, skuldrorna förbi händerna."},{n:"Tuck/Adv tuck hold",s:"4 × max quality",d:"Fokus på position, inte tid."}],gym:[{n:"Flat Bänkpress",s:"4 × 4 @ 80%",d:"Tung — direkt tryckstyrka till planche."},{n:"Skulderpress OHP",s:"3 × 6",d:"Kontrollerad excentrik 3s ner."}],note:"⚡ Skills alltid INNAN gym. Om du är trött — skippa gym, behåll skills."},
+  tue:{name:"TISDAG",sub:"Front Lever + Drag",color:"#7fff00",rest:false,warmup:["Skulderblad-armhävningar 2×10","Shoulder dislocates","Band pull-aparts 2×15","Bar hang 30s"],cali:[{n:"Front lever tuck",s:"5 × 8s",d:"Aktiva axlar, kroppen rak."},{n:"Front lever raises",s:"4 × 5",d:"Tuck → raise med kontroll."},{n:"L-sit → V-sit",s:"4 × 10s",d:"Komprimera höfterna."},{n:"Hollow body",s:"3 × 30s",d:"Grundkärna."}],gym:[{n:"Viktade pull-ups",s:"4 × 4 (+5–10kg)",d:"Bygger one-arm-basen."},{n:"Barbell row",s:"3 × 6",d:"Full ROM."}],note:"💡 Front lever + viktade pull-ups = maximal dragstyrka."},
+  wed:{name:"ONSDAG",sub:"Rörlighet",color:"#b066ff",rest:true,warmup:[],cali:[{n:"Handleds-mobilitet",s:"10 min",d:"Obligatorisk."},{n:"Axel stretch",s:"5 min",d:"Bröstöppning."},{n:"Fotvalvsövningar",s:"10 min",d:"Towel curls, short foot, tåhäv."},{n:"Promenad/yoga",s:"20–30 min",d:"Aktiv återhämtning."}],gym:[],note:"😴 Onsdag handlar om att komma starkare till torsdag."},
+  thu:{name:"TORSDAG",sub:"Planche Teknik + Gym",color:"#00e5ff",rest:false,warmup:["Full handledsprotokoll 10 min","Skulder-kapsel stretch","Planche lean 3×5s"],cali:[{n:"Straddle planche-försök",s:"5 × 5s max",d:"Bästa position. Aldrig failure."},{n:"Planche negatives",s:"3 × 6",d:"5s excentrik ner."},{n:"Ring planche push-ups",s:"3 × 5",d:"Extra ROM."}],gym:[{n:"Incline bänkpress",s:"4 × 5",d:"Övre bröst + framdeltoid."},{n:"Viktade dips",s:"3 × 6",d:"Viktbälte. Djup rörelse."}],note:"🎯 Teknikdag. Kvalitet > kvantitet."},
+  fri:{name:"FREDAG",sub:"Muscle-Up + Övre",color:"#ff6b35",rest:false,warmup:["Explosiva armsvängningar","Band activation 10 min","Kipping practice"],cali:[{n:"Muscle-up progression",s:"5 × 3",d:"Explosiv pull, djup transition."},{n:"Archer pull-ups",s:"3 × 5/sida",d:"Mot one-arm."},{n:"Dragon flag",s:"3 × 5",d:"Hela kroppen rak."}],gym:[{n:"Ring dips",s:"4 × 8",d:"Djupa — instabilitet ger mer aktivering."},{n:"Face pulls",s:"3 × 15",d:"OBLIGATORISK för axelhälsa."}],note:"🔥 Face pulls är inte optional."},
+  sat:{name:"LÖRDAG",sub:"Ben + Core",color:"#ffd700",rest:false,warmup:["Höftmobilitet 5 min","Knäcirklar","Glute activation"],cali:[{n:"Pistol squat",s:"3 × 5/ben",d:"Assisterad → full."},{n:"V-sit kompression",s:"4 × 10s",d:"L-sit → V-sit."},{n:"Tuck jumps",s:"3 × 10",d:"Explosiv kraft."}],gym:[{n:"Back squat",s:"4 × 5 @ 75–80%",d:"Djup. Knäna ut. Stark core."},{n:"Romanian deadlift",s:"3 × 8",d:"Hamstrings + posterior chain."}],note:"🦵 Squat + deadlift ger kraft som transfererar till alla skills."},
+  sun:{name:"SÖNDAG",sub:"Full Vila",color:"#4a6070",rest:true,warmup:[],cali:[{n:"Sov 8–10 timmar",s:"Obligatorisk",d:"GH-toppen sker under djupsömn."},{n:"Protein + magnesium",s:"Dagligt",d:"Håll intaget uppe."},{n:"Lätt promenad",s:"20–30 min",d:"Aktiv återhämtning."}],gym:[],note:"😴 Musklerna växer under vila."}
+};
+const QA_DATA=[
+  {q:"Förstör gymmet min calisthenics-progress?",a:"Nej — tvärtom. Tung bänkpress ger mer tryckstyrka för planche. Viktade pull-ups ger snabbare one-arm-bas. Skills FÖRST, gym EFTER."},
+  {q:"Hur snabbt kan jag nå Straddle Planche?",a:"Med din nivå (tuck 2s, 15 pulls, 20 dips) är 12 veckor realistiskt om du sover 8+ timmar och följer programmet."},
+  {q:"Hur tungt ska jag köra i gymmet?",a:"3–6 reps på 80–90% av max ger maximal styrkaöverföring till skills. Inte 3×12 pump."},
+  {q:"Vad gör jag om jag bara sover 4 timmar?",a:"Skippa all skillsträning den dagen. GH-toppen sker under djupsömn — utan sömn stannar allt."},
+  {q:"Ska jag äta innan eller efter träning?",a:"Fasta 2–3h innan — boostrar GH. Ät proteinrikt DIREKT efter, inom 45 min."},
+  {q:"Varför handledsmobilitet varje gång?",a:"Planche lägger extrem last på handleder. En skada sätter dig 6–8 veckor bakåt. 10 min är alltid värt det."},
+  {q:"Vilka tillskott är bäst?",a:"Magnesium dagligt, D-vitamin + kalcium, NuBest Tall Protein, Zink. Inga nötter. Ingen creatine i din ålder."}
+];
+const SYSTEM_PROMPT=`Du är Yousefs personliga elitcoach. Svara alltid på svenska. Direkt, konkret, uppmuntrande men ärlig. Max 100 ord.
+Yousef: 15 år, 176cm, hybrid calisthenics+gym. Mål: Straddle Planche 12 veckor.
+Nivå: Tuck planche 2s, 15 pull-ups, 20 dips.
+Schema: Mån(Planche+Bänkpress) Tis(FrontLever+ViktadePulls) Ons(Rörlighet) Tor(Teknik+Gym) Fre(MuscleUp) Lör(Ben) Sön(Vila).
+Kost: Kyckling,ägg,quark,NuBest. Magnesium dagligt. Inga nötter.
+Sömn: mål 8-10h men ibland 4h. Regler: Skills INNAN gym. En variabel i taget. Vecka 6 deload -40%.`;
+
+let checked={},chatHistory=[];
+try{const s=localStorage.getItem("yc");if(s)checked=JSON.parse(s);}catch(e){}
+
+function ss(){try{localStorage.setItem("yc",JSON.stringify(checked));}catch(e){}}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildWeek();buildQA();renderRanks();renderPlanche();
+  addMsg('coach','Hej! 💪 Jag är din personliga coach. Fråga mig vad som helst om träning, teknik, kost eller sömn!');
+});
+
+function buildWeek(){
+  const g=document.getElementById('week-grid');
+  Object.entries(DAYS).forEach(([key,d])=>{
+    const c=document.createElement('div');
+    c.className='day-card'+(d.rest?' rest':'');
+    if(!d.rest){
+      c.onclick=()=>openDayModal(key);
+      c.onmouseenter=()=>{c.style.transform='translateY(-4px)';c.style.borderColor=d.color;};
+      c.onmouseleave=()=>{c.style.transform='';c.style.borderColor='';};
+    }
+    const rows=[...d.cali.slice(0,3),...d.gym.slice(0,2)].slice(0,4).map(e=>{
+      const ig=d.gym.includes(e);
+      return `<li><span>${ig?'🏋️':'⚡'}</span><div><div class="em">${e.n}${ig?'<span class="gbadge">GYM</span>':''}</div><div class="ed">${e.s}</div></div></li>`;
+    }).join('');
+    c.innerHTML=`<div style="padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:flex-start;"><div><div class="dname">${d.name}</div><div class="dsub">${d.sub}</div></div><span style="font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 8px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:${d.color};background:${d.color}22;">${d.rest?'VILA':'HYBRID'}</span></div><div class="day-div"></div><div class="day-body"><ul class="exlist">${rows}</ul></div>`;
+    g.appendChild(c);
+  });
+}
+
+function openDayModal(key){
+  const d=DAYS[key];
+  document.getElementById('m-title').textContent=d.name+' — '+d.sub;
+  document.getElementById('m-title').style.color=d.color;
+  let h='';
+  if(d.warmup.length){h+=`<div class="msec"><h3 style="color:var(--orange)">🔥 Uppvärmning</h3>`;d.warmup.forEach(w=>h+=`<div class="mex"><div class="mn">${w}</div></div>`);h+='</div>';}
+  if(d.cali.length){h+=`<div class="msec"><h3 style="color:var(--accent)">⚡ Calisthenics</h3>`;d.cali.forEach(e=>h+=`<div class="mex"><div class="mn">${e.n}</div><div class="ms" style="color:var(--accent)">${e.s}</div><div class="md">${e.d}</div></div>`);h+='</div>';}
+  if(d.gym.length){h+=`<div class="msec"><h3 style="color:var(--gold)">🏋️ Gym</h3>`;d.gym.forEach(e=>h+=`<div class="mex gym"><div class="mn">${e.n}</div><div class="ms" style="color:var(--gold)">${e.s}</div><div class="md">${e.d}</div></div>`);h+='</div>';}
+  h+=`<div class="mnote">${d.note}</div>`;
+  document.getElementById('m-body').innerHTML=h;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function buildQA(){
+  const l=document.getElementById('qa-list');
+  QA_DATA.forEach(item=>{
+    const d=document.createElement('div');d.className='qa-item';
+    d.innerHTML=`<div class="qa-q" onclick="tQa(this)">${item.q}<span class="arrow">⌄</span></div><div class="qa-a"><div class="qa-a-in">${item.a}</div></div>`;
+    l.appendChild(d);
+  });
+}
+function tQa(el){const i=el.parentElement,w=i.classList.contains('open');document.querySelectorAll('.qa-item').forEach(x=>x.classList.remove('open'));if(!w)i.classList.add('open');}
+
+function getCurRank(){for(let i=RANKS.length-1;i>=0;i--){if(RANKS[i].reqs.every((_,j)=>checked[RANKS[i].id+'-'+j]))return Math.min(i+1,RANKS.length-1);}return 1;}
+
+function renderRanks(){
+  const con=document.getElementById('rank-cards');con.innerHTML='';
+  const cur=getCurRank();
+  RANKS.forEach((r,idx)=>{
+    const cnt=r.reqs.filter((_,i)=>checked[r.id+'-'+i]).length;
+    const pct=Math.round((cnt/r.reqs.length)*100);
+    const isA=idx===cur,isD=idx<cur;
+    const card=document.createElement('div');
+    card.className='rcard'+(isA?' active-rank':'')+(isD?' done-rank':'');
+    let badge=isA?`<span class="rbadge" style="color:var(--accent);background:rgba(0,229,255,.1)">DU ÄR HÄR</span>`:isD?`<span class="rbadge" style="color:var(--green);background:rgba(127,255,0,.1)">✓ KLAR</span>`:'';
+    card.innerHTML=`${badge}<div class="rnum-bg">${r.letter}</div><div class="rtitle" style="color:${r.color}">RANK ${r.letter} — ${r.title}</div><div class="rsub">${r.sub}</div><ul class="reqs" id="rq-${r.id}"></ul><div class="prog-label"><span>Progress</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+    con.appendChild(card);
+    const ul=card.querySelector('#rq-'+r.id);
+    r.reqs.forEach((req,i)=>{
+      const k=r.id+'-'+i,li=document.createElement('li');
+      li.className='req-item'+(checked[k]?' checked':'');
+      li.innerHTML=`<div class="req-cb">${checked[k]?'✓':''}</div><span>${req}</span>`;
+      li.onclick=()=>{checked[k]=!checked[k];ss();if(r.reqs.every((_,j)=>checked[r.id+'-'+j]))showToast('🏆 RANK '+r.letter+' KLAR!');renderRanks();renderPlanche();};
+      ul.appendChild(li);
+    });
+  });
+  document.getElementById('rank-hdr').textContent=RANKS[getCurRank()]?.letter||'B';
+}
+
+function renderPlanche(){
+  const sr=document.getElementById('planche-stages');const cc=document.getElementById('planche-cards');
+  sr.innerHTML='';cc.innerHTML='';let td=0,tot=0;
+  PLANCHE.forEach((s,si)=>{
+    const pd=si===0||PLANCHE[si-1].reqs.every((_,ri)=>checked['p-'+PLANCHE[si-1].id+'-'+ri]);
+    const done=s.reqs.every((_,ri)=>checked['p-'+s.id+'-'+ri]);
+    const curr=pd&&!done;
+    const cnt=s.reqs.filter((_,ri)=>checked['p-'+s.id+'-'+ri]).length;
+    td+=cnt;tot+=s.reqs.length;
+    const cls=done?'s-done':curr?'s-curr':'s-lock';
+    const dv=document.createElement('div');dv.className='stage '+cls;
+    dv.innerHTML=`<div class="sdot">${done?'✓':si+1}</div><div class="slabel">${s.label}</div>`;
+    sr.appendChild(dv);
+    const pct=Math.round((cnt/s.reqs.length)*100);
+    const clr=done?'var(--green)':curr?'var(--accent)':'var(--muted)';
+    const card=document.createElement('div');
+    card.className='rcard'+(done?' done-rank':curr?' active-rank':'');
+    card.innerHTML=`${done?`<span class="rbadge" style="color:var(--green);background:rgba(127,255,0,.1)">✓ KLAR</span>`:''}${curr?`<span class="rbadge" style="color:var(--accent);background:rgba(0,229,255,.1)">AKTIV</span>`:''}<div class="rnum-bg">${si+1}</div><div class="rtitle" style="color:${clr}">${s.label}</div><ul class="reqs" id="pq-${s.id}"></ul><div class="prog-label"><span>Progress</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+    cc.appendChild(card);
+    const ul=card.querySelector('#pq-'+s.id);
+    s.reqs.forEach((req,ri)=>{
+      const k='p-'+s.id+'-'+ri,li=document.createElement('li');
+      li.className='req-item'+(checked[k]?' checked':'');
+      li.innerHTML=`<div class="req-cb">${checked[k]?'✓':''}</div><span>${req}</span>`;
+      li.onclick=()=>{checked[k]=!checked[k];ss();renderPlanche();renderRanks();};
+      ul.appendChild(li);
+    });
+  });
+  const pct=tot>0?Math.round((td/tot)*100):0;
+  document.getElementById('pl-bar').style.width=pct+'%';
+  document.getElementById('pl-pct').textContent=pct+'%';
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');btn.classList.add('active');
+}
+
+let toastTimer;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600);}
+
+function addMsg(role,text){
+  const con=document.getElementById('chat-msgs');
+  const d=document.createElement('div');d.className='msg '+role;
+  if(role==='coach')d.innerHTML=`<div class="coach-lbl">COACH</div>${text}`;
+  else d.textContent=text;
+  con.appendChild(d);con.scrollTop=con.scrollHeight;return d;
+}
+
+async function sendMsg(){
+  const inp=document.getElementById('chat-input');
+  const btn=document.getElementById('send-btn');
+  const text=inp.value.trim();if(!text)return;
+  inp.value='';btn.disabled=true;
+  chatHistory.push({role:'user',content:text});
+  addMsg('user',text);
+  const typing=addMsg('coach','<span style="color:var(--muted)">●●●</span>');
+  try{
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-opus-4-5',max_tokens:600,system:SYSTEM_PROMPT,messages:chatHistory.slice(-20)})
+    });
+    const data=await res.json();
+    typing.remove();
+    if(data.error){addMsg('coach','⚠️ Fel: '+data.error.message);}
+    else{const reply=data.content?.map(c=>c.text||'').join('')||'Försök igen!';chatHistory.push({role:'assistant',content:reply});addMsg('coach',reply);}
+  }catch(e){typing.remove();addMsg('coach','Kunde inte nå servern. Kolla att sidan är live på Netlify! 🔄');}
+  btn.disabled=false;inp.focus();
+}
+</script>
+</body>
+</html>
